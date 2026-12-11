@@ -1,26 +1,17 @@
-# ---- Build stage ----
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
-WORKDIR /build
+FROM python:3.14-slim
 
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-COPY src ./src
-RUN mvn clean package -DskipTests -B
-
-# ---- Runtime stage ----
-FROM eclipse-temurin:21-jre-alpine
-RUN apk upgrade --no-cache
-
-# Non-root user
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
-RUN mkdir -p /app/uploads && chown -R appuser:appgroup /app
 
-COPY --from=builder /build/target/*.jar app.jar
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-USER appuser
+COPY . .
 
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+RUN mkdir -p /app/media /app/staticfiles
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:8000 --workers 4 complaint_system.wsgi:application"]

@@ -1,4 +1,4 @@
-const rawApiBase = (import.meta.env.VITE_API_BASE || 'http://localhost:8080/api')
+const rawApiBase = (import.meta.env.VITE_API_BASE || 'http://localhost:8000/api')
   .trim()
   .replace(/\/+$/, '')
 

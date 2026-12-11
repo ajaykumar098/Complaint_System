@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FiCheck, FiX, FiUserPlus, FiShield, FiAlertCircle } from 'react-icons/fi'
+import { FiCheck, FiX, FiUserPlus, FiAlertCircle, FiEye, FiEyeOff } from 'react-icons/fi'
 import { useAuth } from '../../hooks/useAuth'
 import { PASSWORD_RULES, validatePassword } from '../../utils/passwordUtils'
 import GlassCard from '../../components/GlassCard'
@@ -15,6 +15,8 @@ export default function Register() {
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [passwordFocused, setPasswordFocused] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -24,15 +26,35 @@ export default function Register() {
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0
   const passwordValid = validatePassword(password)
   const mobileValid = /^\d{10}$/.test(mobile)
-  const canSubmit = name && email && mobileValid && passwordValid && passwordsMatch && !submitting
+  const canSubmit = name.trim() && email.trim() && mobileValid && passwordValid && passwordsMatch && !submitting
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!canSubmit) return
+    if (!name.trim()) {
+      setError('Please enter your full name.')
+      return
+    }
+    if (!email.trim()) {
+      setError('Please enter your email address.')
+      return
+    }
+    if (!mobileValid) {
+      setError('Please enter a valid 10-digit mobile number.')
+      return
+    }
+    if (!passwordValid) {
+      setError('Password does not meet all security requirements.')
+      return
+    }
+    if (!passwordsMatch) {
+      setError('Passwords do not match. Please re-enter both password fields.')
+      return
+    }
+
     setError('')
     setSubmitting(true)
     try {
-      await register(name, email, password, mobile)
+      await register(name.trim(), email.trim(), password, mobile)
       logout()
       navigate('/login', { state: { message: 'Registration successful! Please sign in with your credentials.' } })
     } catch (err) {
@@ -62,14 +84,16 @@ export default function Register() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="register-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Full Name
             </label>
             <input
-              id="name"
+              id="register-name"
+              name="register-name"
               type="text"
+              autoComplete="off"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -79,12 +103,14 @@ export default function Register() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="register-email" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Email Address
             </label>
             <input
-              id="email"
+              id="register-email"
+              name="register-email"
               type="email"
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -94,12 +120,14 @@ export default function Register() {
           </div>
 
           <div>
-            <label htmlFor="mobile" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="register-mobile" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Mobile Number
             </label>
             <input
-              id="mobile"
+              id="register-mobile"
+              name="register-mobile"
               type="tel"
+              autoComplete="off"
               value={mobile}
               onChange={(e) => {
                 const value = e.target.value.replace(/\D/g, '').slice(0, 10)
@@ -122,19 +150,31 @@ export default function Register() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="register-password" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onFocus={() => setPasswordFocused(true)}
-              required
-              className={inputClass}
-              placeholder="Create a strong password"
-            />
+            <div className="relative">
+              <input
+                id="register-password"
+                name="register-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setPasswordFocused(true)}
+                required
+                className={`${inputClass} pr-10`}
+                placeholder="Create a strong password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
+              </button>
+            </div>
 
             {(passwordFocused || password.length > 0) && (
               <div className="mt-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -160,18 +200,30 @@ export default function Register() {
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="register-confirm-password" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Confirm Password
             </label>
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className={inputClass}
-              placeholder="Re-enter your password"
-            />
+            <div className="relative">
+              <input
+                id="register-confirm-password"
+                name="register-confirm-password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                className={`${inputClass} pr-10`}
+                placeholder="Re-enter your password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors"
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              >
+                {showConfirmPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
+              </button>
+            </div>
             {confirmPassword.length > 0 && (
               <p
                 className={`mt-1.5 text-xs flex items-center gap-1.5 ${
@@ -185,7 +237,7 @@ export default function Register() {
           </div>
 
           <div className="pt-2">
-            <NeonButton type="submit" disabled={!canSubmit} className="w-full py-2.5 text-sm">
+            <NeonButton type="submit" disabled={submitting} className={`w-full py-2.5 text-sm ${!canSubmit ? 'opacity-70' : ''}`}>
               {submitting ? 'Creating account...' : 'Create Account'}
             </NeonButton>
           </div>

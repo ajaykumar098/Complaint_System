@@ -10,9 +10,9 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const user = safeGetItem('currentUser')
-  if (user) {
-    config.headers.Authorization = `Bearer mock-token`
+  const accessToken = safeGetItem('accessToken')
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`
   }
   return config
 })

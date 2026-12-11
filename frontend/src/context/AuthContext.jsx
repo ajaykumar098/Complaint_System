@@ -24,6 +24,8 @@ export function AuthProvider({ children }) {
       }
     } catch {
       localStorage.removeItem('currentUser')
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
       localStorage.removeItem('isAdmin')
       localStorage.removeItem('adminUsername')
     } finally {
@@ -53,6 +55,8 @@ export function AuthProvider({ children }) {
       }
 
       localStorage.setItem('currentUser', JSON.stringify(sessionUser))
+      localStorage.setItem('accessToken', data.access || '')
+      localStorage.setItem('refreshToken', data.refresh || '')
       setCurrentUser(sessionUser)
       return sessionUser
     } catch (err) {
@@ -82,6 +86,8 @@ export function AuthProvider({ children }) {
       }
 
       localStorage.setItem('currentUser', JSON.stringify(sessionUser))
+      localStorage.setItem('accessToken', data.access || '')
+      localStorage.setItem('refreshToken', data.refresh || '')
       setCurrentUser(sessionUser)
       return sessionUser
     } catch (err) {
@@ -116,6 +122,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     const wasAdmin = localStorage.getItem('isAdmin') === 'true'
     localStorage.removeItem('currentUser')
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('refreshToken')
     localStorage.removeItem('isAdmin')
     localStorage.removeItem('adminUsername')
     setCurrentUser(null)

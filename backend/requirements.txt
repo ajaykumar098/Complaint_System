@@ -1,0 +1,19 @@
+# Request limiter
+requests==2.34.2
+urllib3==2.8.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+
+# Django core
+Django==6.1.4
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+django-cors-headers==4.9.0
+psycopg[binary]==3.3.10
+dj-database-url==3.1.2
+
+# Services
+cloudinary==1.48.0
+gunicorn==27.0.1
+python-dotenv==1.2.4
